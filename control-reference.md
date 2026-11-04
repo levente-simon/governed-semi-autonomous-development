@@ -171,7 +171,8 @@ A session cannot write what enforces its limits:
 - the trust anchor;
 - the grant manifest;
 - the revocation records;
-- the mailbox tool and its filter configuration, where filtering runs in it (L6).
+- the mailbox tool and its filter configuration, where filtering runs in it (L6);
+- lens definitions, ritual skills, gate scripts and review workflows (L7).
 
 These are read-only to the session, or held outside its environment. Nothing the session can write or switch on widens them (What the tool must provide). The kickoff tests try to modify each one and record the refusal ([practice.md](practice.md), §2).
 
@@ -255,7 +256,7 @@ Authority is valid only where the owner gives it. The two levels are summarised 
   - what the orchestrator may assign (in-scope slices, plan approvals, rulings);
   - the session's own limits.
 
-  At High, across environments, the baseline is a signed kickoff manifest. The trust anchor is the owner's public key, provisioned into the environment image at creation; it never arrives over the bus. Every baseline at every level is owner-signed (High) or owner-applied (Standard); at Lite, it is the owner's own settings in the one environment.
+  At High, across environments, the baseline is a signed kickoff manifest. The trust anchor is the owner's public key, and the public key of any enrolled backup key, provisioned into the environment image at creation; it never arrives over the bus. Every baseline at every level is owner-signed (High) or owner-applied (Standard); at Lite, it is the owner's own settings in the one environment.
 - **Grants.** Grants cover actions beyond the baseline, such as a permission exception or a production action. A grant never confers environment authority, at any profile; from Standard, it is assigned only as a planned delegation at kickoff, and at Lite to no session (L1). At High, a grant is a signed manifest entry naming scope, receiving session and expiry. The orchestrator may carry it; carrying a signed grant is not relaying. The receiver accepts it only because the signature verifies.
 
 **What can catch misdirection inside the baseline.** A compromised orchestrator or bus can misdirect work inside the baseline. Only controls the orchestrator does not run can catch that:
@@ -287,9 +288,9 @@ The merge-time controls do not bound it at any profile.
 
 - **Instance binding.** Each grant carries a unique ID. It is bound to the receiving session *instance*, meaning the per-session credential or instance ID issued at kickoff, not the session's name. It is valid for any action in its scope until it expires or is revoked. Replay protection is instance binding plus expiry. Expiries are kept short. A new session, including one started by tier escalation, is a new instance: it receives its own instance credential before its start self-check, and grants are re-issued to it.
 - **Closed scopes.** Grant scopes come from a closed list of grantable action classes, fixed at kickoff.
-- **Signing on the owner's device.** The owner signs on the owner's own device. The device shows a rendering of the exact bytes being signed: receiver instance, action class, target and expiry. The decision message shows the same rendering. The private key never enters an agent environment or the repository.
+- **Signing on the owner's device.** The owner signs on the owner's own device. The device shows a rendering of the exact bytes being signed: receiver instance, action class, target and expiry. The decision message shows the same rendering. The private key never enters an agent environment or the repository. In the reference form the private key is held on a hardware security key. It protects against a copied key, and against a signature made without someone present who holds the key and knows its PIN, only when the key is generated on the device, a touch is required on every use and a PIN is required per signature. Those settings are recorded at kickoff (self-attested), and the receiver checks the user-presence and user-verification flags where the signature format carries them; the flags cannot prove that the key was generated on the device. It does not protect against malware on the owner's device: the PIN is typed there, the rendering comes from that device, and a touch is not tied to one request. That case is a compromise of the owner's signing key or device, which trust-anchor rotation answers. Signing, and so every touch and PIN prompt, happens only on the owner's device. The key is never forwarded into an agent environment, for example by SSH-agent forwarding; agent environments only verify signatures.
 - **Revocation.** The owner can withdraw a grant before expiry with a signed revocation. Receivers read revocations from a location only the owner can write, such as an owner-only protected ref on the internal remote. If that location cannot be read, the check fails closed. Expiry is the hard bound; revocation is best-effort.
-- **Trust-anchor rotation.** Revocation covers grants, not the owner's key. If the owner's signing key or device may be compromised, the trust anchor is rotated. A new key pair is made. Every environment is torn down and recreated from an image with the new public key, and everything the old key signed (kickoff manifests, grants) is re-issued. Until then the suspected-compromise stop applies ([practice.md](practice.md), §9).
+- **Trust-anchor rotation.** Revocation covers grants, not the owner's key. If the owner's signing key or device may be compromised, the trust anchor is rotated. Rotation is recovery, not detection. After a device compromise it starts from a clean owner device. A new key pair is made. Every environment is torn down and recreated from an image with the new public key, and everything the old key signed (kickoff manifests, grants) is re-issued. Until then the suspected-compromise stop applies ([practice.md](practice.md), §9). A lost or stolen security key triggers both; unless a backup key is enrolled, no revocation can be signed until rotation, and expiry is the only bound. A backup key is part of the trust anchor, configured like the primary and kept offline and apart; its loss also triggers rotation.
 
 ```mermaid
 sequenceDiagram
@@ -655,12 +656,13 @@ The reference flow is being threat-modelled. This is the plan for that model, at
 
 **Credentials.**
 
-- the owner's signing key (on the owner's device only), and the public key in each image;
+- the owner's signing key (on the owner's device only; in the reference form, on a hardware security key), and the public key in each image;
 - per-session channel or broker credentials (per environment at Standard);
 - push credentials for the internal remote;
 - the PR-opening token (pull requests only; in the environment of the session that opens PRs);
 - the independent verifier's verdict-signing key (outside the environment that builds and tests);
-- public-host and publish tokens (owner only, never forwarded into agent environments);
+- public-host and publish tokens (owner only, never forwarded into agent environments; in the reference form, none on the owner's workstation can push, merge or tag);
+- in the reference form, the owner's SSH push key, hardware-backed and needing a touch, with connection sharing (`ControlMaster`, `ControlPersist`) off for the host. The touch gates the push only: a signed-in browser session or an API token can merge, and create tags through releases, without one. The reference form keeps no standing host token with push, merge or tag rights on the owner's workstation; the host's web session is a residual bounded by its lifetime. A touch-gated signing key gates the signature, not the push or the tag;
 - read-only checks tokens per environment;
 - model API credentials with spend caps (per environment at Standard, per session at High);
 - scoped lab credentials;

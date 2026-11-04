@@ -4,6 +4,34 @@ Versions are dated and additive unless a change is marked **breaking**, which he
 control was removed, renamed, or moved to a different assurance profile -- anything that
 changes what an adopter has to do.
 
+## v0.11 -- 2026-11-04
+
+Changed
+
+- **Breaking (Lite): lenses, rituals, gate scripts and review workflows are enforcement material.**
+  `control-reference.md`, L3: the enforcement-material list gains lens definitions, ritual skills,
+  gate scripts and review workflows, so they are read-only to the session and the kickoff tests try
+  to modify each one. Adopters who keep them in the repository the agents work in move them into
+  the owner-applied enforcement material. The `glossary.md` entry now lists the full set.
+- `claude-code-reference.md`, L7: the Claude Code mapping of the process controls now covers
+  where lenses, ritual skills, gate scripts and review workflows load from and how they are named,
+  read-only review lenses, what a lens starts with, a lens that runs tests, the pre-PR gate deciding
+  its mechanical checks by exit code, testing that gates can fail, workflow-run multi-lens review
+  with refute passes and blind judges, the capability pilot, and the release kit. The Roles,
+  Rituals, Execution patterns and Packaging passages point to the plugin accordingly. L3 now states
+  when a `--restricted` session is read-only and keeps the plugin and the managed agents directory
+  out of the session user's reach, and the L4 grant hook checks the user-presence and
+  user-verification flags where the signature format carries them.
+- `control-reference.md`, L4 and the threat-model plan: in the reference form, the owner's
+  grant-signing key is held on a hardware security key, and the owner's SSH push key needs a touch.
+  The text states the limits: the protection holds only when the key is configured for it
+  (generated on the device, touch and PIN per signature), it does not cover malware on the owner's
+  device, the touch does not gate merges or tags through the host's web session or API, and a lost
+  key triggers trust-anchor rotation, with an enrolled backup key, if any, signing revocations
+  until then. The trust anchor, in L4 and `glossary.md`, includes an enrolled backup key's public key.
+
+No change to any principle, role, profile or metric.
+
 ## v0.10.6 -- 2026-10-30
 
 Changed

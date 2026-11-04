@@ -25,7 +25,7 @@
 | **Delegation manifest** | The record of who granted what to whom, with scope and expiry |
 | **Documentation chain** | The sequence of functional specification, technical specification with gap analysis, implementation plan, slice execution and close-out, each with a review gate and a decision step. Its depth follows the pattern ([practice.md](practice.md), §1) |
 | **Documentation fold** | Folding working documents into durable architecture, user and agent-instruction documents at each checkpoint and vehicle ([practice.md](practice.md), §6) |
-| **Enforcement material** | What enforces a session's limits and must be unwritable by it: permission settings, hooks, the trust anchor, the grant manifest, revocation records ([control-reference.md](control-reference.md), L3) |
+| **Enforcement material** | What enforces a session's limits and must be unwritable by it: permission settings, hooks, the trust anchor, the grant manifest, revocation records, the mailbox tool and its filter configuration, lens definitions, ritual skills, gate scripts and review workflows ([control-reference.md](control-reference.md), L3) |
 | **Environment authority** | The mandate for any action that changes what another session, or a later session in the same environment, gets by default, or that acts on a store or resource outside the environment. Authority in the L4 sense, assigned from Standard only at kickoff as a planned delegation, to a session in its own environment for that environment's lifetime; never by grant, never to the orchestrator, and at Lite to no session. Every other environment change goes to the owner. A session that can take such an action (its capability) does not hold environment authority unless assigned it (its mandate). What counts is in [control-reference.md](control-reference.md) (L1, What counts as environment authority) |
 | **Equal authority** | The same role permission set. Tiers do not change it |
 | **Exception** | A recorded decision to run below a required control, with a named acceptor and a review date ([method.md](method.md), §12) |
@@ -82,7 +82,7 @@
 | **Sustain mode** | The steady-state maintenance loop for a released product; outlives initiatives |
 | **Tier** | A session's configuration: the model and, where the tool has one, its reasoning setting. Set per slice from its complexity-and-risk class, as a launch parameter of the owning worker's session. A launch command that differs only in its tier counts as tested ([practice.md](practice.md), §2). A tier never changes permissions. The classifiers' decider models are not tiers |
 | **Tool** | The agent program a session runs in. The actions it lets the model take are tool calls |
-| **Trust anchor** | The owner's public key, provisioned into each environment image at creation |
+| **Trust anchor** | The owner's public key, and the public key of any enrolled backup key, provisioned into each environment image at creation |
 | **Trust domain** | The set of sessions that share an environment, its credentials and its enforcement material. Compromise of one is compromise of all |
 | **Two-party rule** | At High, a release needs the owner and a second human, or for a sole owner an independent verifier ([control-reference.md](control-reference.md), L4) |
 | **Vehicle** | A merge vehicle or a release vehicle |
