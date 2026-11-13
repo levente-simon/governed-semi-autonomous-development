@@ -4,6 +4,112 @@ Versions are dated and additive unless a change is marked **breaking**, which he
 control was removed, renamed, or moved to a different assurance profile -- anything that
 changes what an adopter has to do.
 
+## v0.11.1 -- 2026-11-13
+
+One editorial rule and nine statements of tool behaviour in the Claude Code mapping, two of which
+also add a paragraph to the control reference, where the statement holds for any tool. Most of the
+nine state documented behaviour the mapping did not carry. Two also correct how a statement already
+there was sourced: the "isn't a security boundary" quote now carries the subject the documentation
+gives it, and the read-only reading of `--restricted` rests on a measurement instead of on the
+documentation's silence. Every item that states tool behaviour is tagged with what it rests on: the
+official documentation, a measurement on the pinned CLI, or both. The measurements are
+self-attested: they were made in the originating practice, which runs at Lite and Standard, so no
+refute pass and no blind judge checked them.
+
+Changed
+
+- **A third class of statement.** `claude-code-reference.md`, Scope: where a statement rests on a
+  measurement on the pinned CLI rather than on the documentation, it says so and names the version
+  measured, the measurement is self-attested, and what it did not cover is marked "(to verify)".
+- **Allow rules carrying an argument** (documentation, plus a measurement). `control-reference.md`,
+  L3: an allow rule that carries an argument is the same case as a deny rule that matches command
+  text. A write location is confined by a mechanism that resolves the path and refuses what leaves
+  it, never by the allow rule that names it, and a deny rule catches the spelling it names rather
+  than the class. The categorical form rests on the permissions page, which warns that Bash
+  permission patterns constraining command arguments are fragile and whose own worked example is a
+  pattern written to permit a command; the narrower "isn't a security boundary around the program"
+  quote is attributed to the deny and ask rules the documentation gives it.
+  `claude-code-reference.md`, L3, states the claim with its measurement: on 2.1.319, in a
+  non-interactive run, with an allow rule for one command under one directory and a deny rule
+  covering the parent-segment spelling, the relative-segment climb and two spellings of it were
+  refused, but by Claude Code's own check rather than by the deny rule, which no run shows refusing
+  a climb. Three spellings are not proof that every spelling is caught, and whether the allow rule
+  alone refuses the climb is to verify on the pinned CLI.
+- **A credential that cannot be shown to be least-scope** (documentation). `control-reference.md`,
+  L1: where the tool documents no way to scope or revoke a credential the session needs, that
+  credential cannot be shown to be least-scope or revoked at teardown, and absence of a documented
+  revocation path is not proof that revocation is impossible. The per-environment, least-scope
+  credentials row is unmet for such a credential, because the Proof that row states cannot exist, so
+  it takes the existing route for a missing row. `claude-code-reference.md`, L1, states what the
+  documentation gives for the subscription option where no interactive login is possible: a one-year
+  OAuth token minted by `claude setup-token` that can make model requests only, with no documented
+  way for the operator to narrow what it may do and no revocation from the CLI. The revocation paths
+  documented elsewhere are bulk ones: logging out of all active sessions, which ends tokens
+  created with `setup-token` for continuous integration, and the Admin API organisation sign-out,
+  which is in beta, does not reach a token issued to a personal account, and cannot sign out the
+  organisation's primary owner, so it does not reach the owner's own token where the owner is also
+  the primary owner. Whether an individual token can be removed on its own is marked to verify,
+  with the two consequences for retiring one: a replacement does not stop a holder of the old
+  token, and the account-wide log-out ends every such token including a replacement already
+  minted, so the log-out comes first. The documented alternatives are an API key or an
+  `apiKeyHelper` fetching short-lived vault tokens, revocable at their source.
+- **When a settings change takes effect** (documentation, plus a measurement).
+  `claude-code-reference.md`, L4: Claude Code applies most settings edits to a running session
+  without a restart, permissions and hooks included, with the documented exceptions for managed
+  settings delivered by MDM or the claude.ai console and for
+  `permissions.blockReadsOutsideWorkingDirectories` removed mid-session. The `auto` and
+  `bypassPermissions` values of `permissions.defaultMode` are a scope restriction rather than a
+  reload exception: they do not take effect from project or local settings at all. The confirmation
+  on the pinned CLI covers two cases, a managed allow rule added and removed while a session ran,
+  for `Bash` and for `Edit`; the removal of a `Read` allow, hooks and other settings keys were not
+  tested live.
+- **When an instruction file takes effect** (documentation, plus a measurement).
+  `claude-code-reference.md`, L7: the project-root and user-level CLAUDE.md files are read once at
+  session start, an edit mid-session does not apply, and the new content loads on the next `/clear`,
+  `/compact` or restart; a subdirectory file or a path-scoped rule loads once Claude reads, writes or
+  edits another file in that subdirectory. Measured on 2.1.319, a project-root file created where
+  none existed behaves as the documented edit case does. The passage sits with the other instruction
+  context in L7, not among the L4 permission sets.
+- **Environment variables and settings** (documentation). `claude-code-reference.md`, L3: a settings
+  `env` value overwrites the same variable exported in the shell, except where the Claude Desktop
+  app or a self-hosted environment runner builds the launch environment, which then takes
+  precedence. The mapping's own variable-based controls are placed against the documented groups:
+  `CLAUDE_CODE_PLUGIN_SEED_DIR` is one of the variables project and local settings cannot set, while
+  `CLAUDE_CODE_EFFORT_LEVEL` (model selection) and `DISABLE_UPDATES` (a feature toggle) fall under
+  the variables Claude Code classifies as safe and reads at startup from every other settings file.
+- **The seed-directory dependency** (documentation). `claude-code-reference.md`: the L3
+  enforcement-material bullet and the L4 permission-sets bullet now name each other. The seed
+  directory that holds the enforcement plugin is protected only while every settings file the
+  session's user can write is outside the session's reach, because `CLAUDE_CODE_PLUGIN_SEED_DIR` can
+  be set from user settings.
+- **Workspace trust** (documentation). `claude-code-reference.md`, L2: the trust decision is keyed on
+  the git repository root and a worktree uses the main checkout's root, so one decision covers every
+  worktree of a clone, and a session started in the home directory holds trust for that session
+  only. Trust gates a project file's allow rules, its additional directories, the marketplaces it
+  declares and most of its `env` values; deny and ask rules apply without it. Nothing in the
+  separation of sessions rests on it.
+- **`--restricted`** (documentation, plus a measurement). `claude-code-reference.md`, L3: the
+  documented behaviour is stated as documented, including the condition that `--tools` names a tool
+  individually rather than through the `default` preset. Measured on 2.1.319, with `--restricted`
+  and no `--tools` list, and under managed allows for the commands tried, a Bash `touch` did not
+  run while a `Write` did, so `--restricted` alone is not read-only; the read-only recipe that
+  follows rests on the documented behaviour of `--tools`. Whether Bash was absent or refused was
+  not recorded, and the other command-running tools, `Edit` and `WebFetch` were not tested, so the
+  measurement covers Bash and `Write` only. The
+  earlier reading, that the documentation's silence about `Write`, `Edit` and `NotebookEdit` left
+  them in place, is replaced by the measurement.
+- **A first task beginning with `/`** (documentation, plus a measurement).
+  `claude-code-reference.md`, Sessions and recovery: through the Agent SDK or `claude -p`, Claude
+  Code loads only the first skill, with the rest of the line as its arguments, and interactively a
+  skill name at the start of a message runs directly while one after plain text does not. Measured
+  and not documented: launching with `claude -- "<brief>"`, a brief beginning with `/` ran as a
+  slash command despite the separator and failed as an unknown command, while a brief beginning with
+  `--` and a multi-line brief reached the session unchanged. A brief beginning with a single `-`,
+  and other leading characters, were not tested.
+
+No new control, no profile change, no new concept, and no change to any principle, role or metric.
+Nothing here is breaking, and nothing an adopter does changes.
+
 ## v0.11 -- 2026-11-04
 
 Changed
@@ -50,6 +156,12 @@ Changed
   names the written rule it enforces.
 - `practice.md`, §9: a starting point for an audit or an incident review, which points each first
   question to the record that answers it.
+
+**Credit.** Csaba Fekszi read `method.md`. He agreed that a written rule is intent rather than a
+boundary, and argued that it is nonetheless the record of why a mechanism exists and who decided it,
+which is what an audit or an incident review asks first. His question, how a rule and its mechanism
+stay in sync when a gate changes, produced the two changes above. He comments as a practitioner from
+client experience; this was not an audit and not a formal review.
 
 No new control and no profile change; the §11 paragraph adds record-keeping expectations to the
 learning loop.

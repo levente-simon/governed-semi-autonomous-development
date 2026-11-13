@@ -120,6 +120,8 @@ Some credentials cannot be denied, because the session needs them: the model API
 
 All are revoked at teardown. Each one is treated as readable by anything the session runs.
 
+Where the tool documents no way to scope or revoke a credential the session needs, that credential cannot be shown to be least-scope or revoked at teardown: it is bounded only by what the tool's documentation says it can do and by its lifetime. Absence of a documented revocation path is not proof that revocation is impossible; what it removes is the ability to show it. The per-environment, least-scope credentials row of the L1 table is unmet for such a credential, because the Proof that row states, the issuer's records of issue and revocation, cannot exist; the row is treated as missing and takes the route below (What the tool must provide, If your tool lacks one).
+
 ## L2 Session isolation
 
 | Control | Prevents | Serves | Cost | Profile | Kept by | Proof |
@@ -202,6 +204,8 @@ Tool servers and hooks often run outside the shell sandbox. A tooling change com
 ### Rule text is not a boundary
 
 A deny rule that matches command text covers the usual form of a command. It does not cover a full path, a shell wrapper or a re-spelled flag. Deny lists catch mistakes. The boundary against a determined adversary is L1. A rule that must hold needs an OS-level sandbox, or a hook that inspects the full command and is tested against evasions.
+
+An allow rule that carries an argument is the same case. A rule that permits a command under one directory does not confine the command to that directory: it matches text, not a resolved path, and the argument can be re-spelled. A write location is confined by a mechanism that resolves the path and refuses what leaves it, never by the allow rule that names it. A deny rule added for one spelling catches that spelling, not the class.
 
 ### The action classifier (High)
 
