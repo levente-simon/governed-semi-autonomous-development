@@ -4,6 +4,38 @@ Versions are dated and additive unless a change is marked **breaking**, which he
 control was removed, renamed, or moved to a different assurance profile -- anything that
 changes what an adopter has to do.
 
+## v0.11.2 -- 2026-12-04
+
+Two statements of tool behaviour in the Claude Code mapping, both on calls that `dontAsk` mode
+refuses although an allow rule names the command. Both rest on a measurement on the pinned CLI, in
+the form v0.11.1 set: the version measured is named, the measurement is self-attested, and what it
+did not cover is marked "(to verify)". They were made in the originating practice on 2.1.332 and
+on 2.1.319, in non-interactive runs with only the listed allow rules and no managed settings in
+force.
+
+Changed
+
+- **A command that writes outside the working directory** (a measurement).
+  `claude-code-reference.md`, L3, `dontAsk` mode: with allow rules for a command and for `tee`
+  writing a file under `/tmp`, the command piped into that `tee` was refused, and so was `echo hi`
+  piped into it with `Bash(echo hi)` allowed; the `echo` pipeline ran once an `Edit` allow rule on
+  the file's absolute path was added. With `tee` allowed on a file inside the working directory, the
+  command piped into it ran. So `tee` writing a file outside the working directory needs an `Edit`
+  rule on that path besides its `Bash` rule. The runs do not show whether the `Bash` rule fails to
+  match or a separate check on the write refuses it, and other commands that write files were not
+  measured.
+- **A commit message with a line starting with `#`** (a measurement). `claude-code-reference.md`,
+  L3, `dontAsk` mode: with `Bash(git commit *)` allowed, a one-line `-m` message ran, and so did a
+  two-line second `-m` message whose second line was plain, started with `- ` or held single-quoted
+  text, while a quoted message with a line starting with `#` was refused, whether that line
+  followed a single line or stood among several. The runs do not show whether the rule does not match such a
+  command or another check refuses it. A role that commits under `dontAsk`
+  keeps such lines out of commit messages passed on the command line. A message passed from a file
+  was not tested.
+
+No new control, no profile change, no new concept, and no change to any principle, role or metric.
+Nothing here is breaking, and nothing an adopter does changes.
+
 ## v0.11.1 -- 2026-11-13
 
 One editorial rule and nine statements of tool behaviour in the Claude Code mapping, two of which
